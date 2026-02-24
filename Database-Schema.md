@@ -93,4 +93,5 @@ reading_progress
 | updated_at | TEXT    |                                                       |
 
 Primary key is (user_id, book_id).
+
 EPUB positions are always CFI strings, never page numbers. Page numbers do not survive reflow.
