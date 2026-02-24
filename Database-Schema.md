@@ -1,5 +1,3 @@
-# Database Schema
-
 - SQLite database at `DATABASE_PATH` (default `/data/library.db`).
 - WAL mode is enabled on every connection via `PRAGMA journal_mode=WAL`.
 - Schema is applied on startup in `apps/api/src/db/migration.ts`.
