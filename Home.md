@@ -1,3 +1,5 @@
+# Digital Library
+
 Self-hosted digital library for EPUB, PDF, and comic books.
 Built with Fastify, SvelteKit, SQLite, and Docker Compose.
 
