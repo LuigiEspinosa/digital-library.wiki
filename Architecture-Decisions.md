@@ -1,3 +1,21 @@
+### High-level Diagram
+
+```mermaid
+graph TB
+    Caddy[Caddy<br/>Reverse Proxy + Auto HTTPS]
+    SvelteKit[SvelteKit]
+    FastifyAPI[Fastify API]
+    SQLite[SQLite + FTS5]
+    BooksData["/data/<br/>books/"]
+    Redis["Redis<br/>(jobs)"]
+
+    Caddy -->|Port 3000| SvelteKit
+    Caddy -->|Port 4000| FastifyAPI
+    FastifyAPI -->SQLite
+    FastifyAPI -->BooksData
+    FastifyAPI -->Redis
+```
+
 ## ADR-001: SQLite instead of PostgreSQL
 
 **Decision:** Use SQLite with `better-sqlite3` as the only database.
