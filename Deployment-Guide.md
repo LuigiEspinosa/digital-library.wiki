@@ -31,6 +31,22 @@ The API seeds the admin user on first run using `ADMIN_EMAIL` and `ADMIN_PASSWOR
 GitHub Actions handles this automatically on every push to main that passes tests. See
 `.github/workflows/deploy.yml`.
 
+```mermaid
+flowchart TD
+    Push[Push to branch] --> PR[Open Pull Request]
+    PR --> CI[GitHub Actions: CI job]
+    CI --> Test[pnpm test]
+    CI --> TC[pnpm typecheck]
+    Test & TC --> Gate{All pass?}
+    Gate -->|No| Blocked[Merge blocked]
+    Gate -->|Yes| Merge[Merge to main]
+    Merge --> Deploy[GitHub Actions: Deploy job]
+    Deploy --> SSH[SSH into Hetzner VPS]
+    SSH --> Pull[git pull origin main]
+    Pull --> Up[docker compose up -d --build]
+    Up --> Live[Live at library.cuatro.dev]
+```
+
 ### Manual redeploy
 
 ```bash
