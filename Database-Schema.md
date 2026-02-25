@@ -2,6 +2,56 @@
 - WAL mode is enabled on every connection via `PRAGMA journal_mode=WAL`.
 - Schema is applied on startup in `apps/api/src/db/migration.ts`.
 
+```mermaid
+erDiagram
+    users {
+        text id PK
+        text email UK
+        text password_hash
+        boolean is_admin
+        text created_at
+    }
+    sessions {
+        text id PK
+        text user_id FK
+        text expires_at
+    }
+    libraries {
+        text id PK
+        text name
+        text description
+        text created_at
+    }
+    user_libraries {
+        text user_id FK
+        text library_id FK
+    }
+    books {
+        text id PK
+        text library_id FK
+        text title
+        text author
+        text format
+        text sha256 UK
+        text file_path UK
+        text language
+        text tags
+        text created_at
+    }
+    books_fts {
+        text title
+        text author
+        text description
+    }
+
+    users ||--o{ sessions : has
+    users ||--o{ user_libraries : accesses
+    libraries ||--o{ user_libraries : grants
+    libraries ||--o{ books : contains
+    books ||--|| books_fts : "synced by triggers"
+```
+
+
 ## Tables
 
 ### users
