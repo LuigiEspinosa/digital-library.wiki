@@ -145,3 +145,25 @@ reading_progress
 Primary key is (user_id, book_id).
 
 EPUB positions are always CFI strings, never page numbers. Page numbers do not survive reflow.
+
+## reading_progress
+
+Stores the last-known reading position per user per book. Primary key is the composite `(user_id, book_id)` pair, so INSERT OR REPLACE naturally upserts without needing a separate UPDATE path.
+
+```sql
+CREATE TABLE IF NOT EXISTS reading_progress (
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  book_id    TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  position   TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, book_id)
+);
+```
+
+| Column     | Type | Notes                                                           |
+| ---------- | ---- | --------------------------------------------------------------- |
+| user_id    | TEXT | FK to users.id, cascades on user delete                         |
+| book_id    | TEXT | FK to books.id, cascades on book delete                         |
+| position   | TEXT | CFI string for EPUB; page number string for PDF/comics (future) |
+| updated_at | TEXT | ISO-8601 datetime, set by SQLite default on every upsert        |
+
