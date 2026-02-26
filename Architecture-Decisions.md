@@ -1,4 +1,4 @@
-### High-level Diagram
+## High-level Diagram
 
 ```mermaid
 graph TB
