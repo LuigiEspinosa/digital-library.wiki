@@ -144,3 +144,86 @@ Book covers are served directly by the API:
 ### GET `/files/covers/:filename`
 
 No auth required (filenames are non-guessable nanoid-based names).
+
+## Reading Progress
+
+```mermaid
+sequenceDiagram
+ actor User
+ participant Page as Reader Page (SvelteKit SSR)
+ participant API as Fastify API
+ participant DB as SQLite
+
+ User->>Page: GET /libraries/:id/books/:bookId/read
+ Page->>API: GET /api/books/:id/progress (parallel)
+ Page->>API: GET /api/books/:id (parallel)
+ API->>DB: SELECT position FROM reading_progress WHERE user_id AND book_id
+ DB-->>API: { position: "epubcfi(...)" } or null
+ API-->>Page: book + initialCfi
+ Page-->>User: SSR page with Reader pre-seeded at saved position
+
+ Note over User,DB: While reading
+
+ User->>Page: Navigate to next page
+ Page->>Page: epub.js fires "relocated" event
+ Page->>Page: scheduleSave(cfi) -- 2s debounce
+ Page->>API: PUT /api/books/:id/progress { position }
+ API->>DB: INSERT OR REPLACE INTO reading_progress
+
+ Note over User,DB: On page leave
+
+ Page->>Page: onDestroy fires flushSave()
+ Page->>API: PUT /api/books/:id/progress { position } (immediate)
+```
+
+Progress is stored per user per book using a CFI string (Canon Fragment Identifier).
+
+CFI strings survive EPUB reflow and must always be used instead of page numbers.
+
+### GET /api/books/:id/progress
+
+Returns the saved reading position for the authenticated user.
+
+- Auth required: yes (session cookie)
+- ACL: user must have access to the library the book belongs to
+- Response 200
+
+```json
+{ "position": "epubcfi(/6/4[chap01]!/4/2/2/1:0)" }
+```
+
+Returns `{ "position": null }` when no position has been saved yet.
+
+#### Errors
+
+| Code | Reason                                          |
+| ---- | ----------------------------------------------- |
+| 401  | No valid session cookie                         |
+| 403  | User does not have access to the book's library |
+| 404  | Book not found                                  |
+
+### PUT /api/books/:id/progress
+
+Upserts the reading position. Second call for the same user + book overwrites the first (INSERT OR REPLACE semantics).
+
+- Auth required: yes (session cookie)
+- ACL: user must have access to the library the book belongs to
+
+Request body
+
+```json
+{ "position": "epubcfi(/6/4[chap01]!/4/2/2/1:0)" }
+```
+
+- position is required. An empty body or a missing field returns 400.
+- Response: 204 No Content
+
+#### Errors
+
+| Code | Reason                                          |
+| ---- | ----------------------------------------------- |
+| 400  | position field missing from body                |
+| 401  | No valid session cookie                         |
+| 403  | User does not have access to the book's library |
+| 404  | Book not found                                  |
+
